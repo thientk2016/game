@@ -10,7 +10,7 @@ import { md } from './steps.js';
 import OPEN, { GROUPS } from '../data/openings.js';
 import GAMES from '../data/games.js';
 const vi = () => db().set.vi;
-const frame = (root, title, back = 'luyen') => { root.innerHTML = `<a class="back" href="#${back}">‹ Quay lại</a><div class="stage"><div><div id="bd"></div></div><div class="side"><h2>${esc(title)}</h2><div class="say side" id="say" aria-live="polite"></div><div id="act" class="side"></div></div></div>`; return [$('#say', root), $('#act', root)]; };
+const frame = (root, title, back = 'luyen') => { root.innerHTML = `<a class="back" href="#${back}">‹ <span>Quay lại</span><b>${esc(title)}</b></a><div class="stage"><div><div id="bd"></div></div><div class="side"><h2>${esc(title)}</h2><div class="say side" id="say" aria-live="polite"></div><div id="act" class="side"></div></div></div>`; return [$('#say', root), $('#act', root)]; };
 const mk = (root, fen, o = {}) => { const el = document.createElement('div'); el.id = 'bd'; if (o.can || o.onSquare) el.classList.add('play'); $('#bd', root).replaceWith(el); return new Board(el, { fen, ...o }); };
 const note = (k, t) => `<div class="note ${k}">${md(t)}</div>`;
 

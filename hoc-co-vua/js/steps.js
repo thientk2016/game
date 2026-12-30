@@ -11,22 +11,22 @@ export const canSpeak = () => !!voice;
 export function speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\*\*/g, '')); u.voice = voice; u.lang = 'vi-VN'; u.rate = .95; speechSynthesis.speak(u); } catch { /* bỏ qua */ } }
 export function runSteps(root, steps, { title, back, test, done }) {
   let i = 0, dead = false, wrong = 0; const res = [];
-  root.innerHTML = `<a class="back" href="#${back}">‹ Quay lại</a><div class="stage"><div><div id="bd"></div></div><div class="side"><h2>${esc(title)}</h2><div class="bar"><i></i></div><div class="say" id="say" aria-live="polite"></div><div id="act" class="side"></div></div></div>`;
+  root.innerHTML = `<a class="back" href="#${back}">‹ <span>Quay lại</span><b>${esc(title)}</b></a><div class="stage"><div><div id="bd"></div></div><div class="side"><h2>${esc(title)}</h2><div class="bar"><i></i></div><div class="say" id="say" aria-live="polite"></div><div id="act" class="side"></div></div></div>`;
   const say = $('#say', root), act = $('#act', root), vi = () => db().set.vi; let bd;
   const fresh = (fen, o = {}) => { const el = document.createElement('div'); el.id = 'bd'; $('#bd', root).replaceWith(el); if (o.can || o.onSquare) el.classList.add('play'); return bd = new Board(el, { fen, flip: fen.split(' ')[1] === 'b', ...o }); };
   const next = () => { i++; i < steps.length ? show() : done(res, wrong); };
   const btns = (extra = '') => { act.innerHTML = `<div class="row">${extra}</div>`; };
   const nextBtn = () => { btns(`<button class="btn main" id="nx">${i === steps.length - 1 ? 'Hoàn thành' : 'Tiếp tục'}</button>`); $('#nx', act).onclick = next; $('#nx', act).focus({ preventScroll: true }); };
   const finish = (ok, txt) => {
-    if (dead) return; res[i] = ok; if (!ok) wrong++; sound(ok ? 'good' : 'bad'); bd.o.can = () => false; bd.o.onSquare = null; bd.sel = null; bd.draw();
+    if (dead) return; $('.stage', root).classList.add('done'); res[i] = ok; if (!ok) wrong++; sound(ok ? 'good' : 'bad'); bd.o.can = () => false; bd.o.onSquare = null; bd.sel = null; bd.draw();
     say.insertAdjacentHTML('beforeend', `<div class="note ${ok ? 'ok' : 'no'}"><p><b>${ok ? 'Đúng rồi.' : 'Chưa đúng.'}</b></p>${txt ? md(txt) : ''}</div>`); nextBtn();
   };
   const msg = (t, k = 'no') => { $('#msg', root)?.remove(); say.insertAdjacentHTML('beforeend', `<div id="msg" class="note ${k}">${md(t)}</div>`); };
   function show() {
     const s = steps[i]; $('.bar i', root).style.width = (i / steps.length * 100) + '%'; const fen = s.f || '8/8/8/8/8/8/8/8 w - - 0 1', side = fen.split(' ')[1];
     const label = s.t === 'x' ? '' : `<small>${s.t === 'q' ? 'Câu hỏi' : s.t === 's' ? 'Chạm ô trên bàn cờ' : s.t === 'p' ? 'Đánh với máy' : 'Đi quân trên bàn cờ, bạn cầm ' + (side === 'w' ? 'Trắng' : 'Đen')}</small>`;
-    say.innerHTML = label + md(s.s || s.q);
-    if (canSpeak()) { say.insertAdjacentHTML('beforeend', '<button class="btn" id="rd">Đọc cho nghe</button>'); $('#rd', say).onclick = () => speak(s.s || s.q); }
+    $('.stage', root).classList.remove('done'); say.scrollTop = 0; say.innerHTML = label + md(s.s || s.q);
+    if (canSpeak()) { say.insertAdjacentHTML('afterbegin', '<button class="btn" id="rd" aria-label="Đọc cho nghe">Đọc</button>'); $('#rd', say).onclick = () => speak(s.s || s.q); }
     $('.stage', root).classList.toggle('noboard', !s.f);
     ({ x: info, q: quiz, s: squares, m: line, p: fight })[s.t](s, fen, side); scrollTo({ top: 0 });
   }

@@ -72,4 +72,24 @@ body{display:block;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .noboard{grid-template-columns:minmax(0,1fr)!important;max-width:680px}.noboard>div:first-child{display:none}
 [hidden]:not(#sprite){display:none!important}
-@media(max-width:860px){.stage .say{font-size:17px}.kid .stage .say{font-size:18px}.side>#act{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:8px 0;z-index:6}}
+.back b{display:none}#rd{float:inline-end;min-height:36px;padding:3px 12px;font-size:14px;margin-inline-start:10px}
+/* điện thoại: bài học, luyện tập và ván cờ nằm trọn một khung hình, bàn cờ tự co lại nhường chỗ cho chữ và nút */
+@media(max-width:860px){
+body:has(#view>.stage){padding:0;overflow:hidden;position:fixed;inset:0;height:100dvh}
+body:has(#view>.stage) #nav{display:none}
+#view:has(>.stage){height:100dvh;display:flex;flex-direction:column;padding:4px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+#view>.back:has(+.stage){flex:none;margin:0;min-height:40px;display:flex;align-items:center;gap:8px;font-size:22px;padding:0 4px}.back:has(+.stage) span{display:none}.back:has(+.stage) b{display:block;font-size:16px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view>.stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#view>.stage>div:first-child{--ck:0px;container-type:size;flex:0 1000 calc(min(100vw - 24px,620px) + var(--ck));min-height:170px;min-width:0;max-width:none;width:100%;margin:0}
+#view>.stage.match>div:first-child{--ck:92px}
+.stage .board{width:min(100cqw - 12px,100cqh - 12px - var(--ck,0px));margin:6px auto}
+.stage>.side{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}.stage>.side>h2{display:none}.stage>.side>*{flex:none}.stage .bar{height:5px}
+.stage .say,.kid .stage .say{font-size:16px;line-height:1.45;flex:0 1 auto;min-height:0;overflow-y:auto;gap:8px}.kid .stage .say{font-size:17px}.stage .say p{margin:0 0 6px}.stage .say>small{display:block;line-height:1.3;margin-bottom:2px}#say>p.soft{display:none}
+.stage .note{padding:8px 12px}.stage .btn{padding:7px 12px}.stage .opts{gap:6px}.stage .opts .btn{padding:7px 12px;line-height:1.3}
+#act{margin-top:auto;gap:6px}#act .row{flex-wrap:nowrap;gap:6px}#act .row .btn{flex:1 1 auto;line-height:1.2;font-size:15px}
+.done .say>small,.done .say>p,.done #rd,.done .opts .btn:not(.right,.wrong){display:none}.done .say .opts{margin-bottom:8px}
+.stage .clock{min-height:40px;margin:2px 0;padding:3px 12px}.match .clock b{font-size:21px}.match .moves{max-height:72px;flex:0 1 auto}.match #act{flex-wrap:nowrap}.match #act .btn{flex:1 1 auto;font-size:14px;padding:6px;line-height:1.2}
+#view>.stage.rev>div:first-child{flex:0 0 min(100vw - 24px,48dvh)}.rev>.side{overflow-y:auto}.stage.rev>.side .say{overflow:visible;order:-1;flex:none}.stage.rev>.side .moves{flex:none}.rev .row.nav{order:-2;flex-wrap:nowrap}.rev .row.nav .btn{flex:1}.rev .moves{max-height:none}.rev .eval{height:90px}
+#view>.stage.noboard{justify-content:center}.noboard>.side{flex:1 1 auto}
+.big{font-size:52px}}
+@media(max-width:950px) and (max-height:480px) and (orientation:landscape){#view>.stage{flex-direction:row}#view>.stage>div:first-child,#view>.stage.rev>div:first-child{flex:0 0 calc(100dvh - 56px - var(--ck));height:100%}.stage>.side{flex:1 1 0}}
