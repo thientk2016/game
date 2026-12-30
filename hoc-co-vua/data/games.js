@@ -1,0 +1,21 @@
+// Ván cờ mẫu. m: biên bản; t: lời bình sau nước thứ mấy (tính từng bên, từ 1); w: bên thắng, học viên đoán nước bên này.
+export default [
+{ id: 'opera', n: 'Ván Nhà hát Opera', p: 'Morphy – Công tước Brunswick và Bá tước Isouard, Paris 1858', w: 'w', from: 5, d: 'Bài học hay nhất về phát triển quân. Nên xem đầu tiên.',
+  m: 'e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#',
+  t: { 6: 'Đen ghim mã quá sớm.', 9: 'Trắng có hai tượng và hậu đã ra trận.', 13: 'Đánh cả b7 lẫn f7: bắt đôi.', 15: 'Morphy không ăn b7. Ông chọn ra quân nhanh hơn nữa.', 18: 'Đen đuổi tượng nhưng vua còn ở giữa.', 19: 'Thí mã để mở đường tới vua.', 23: 'Nhập thành kèm tấn công: xe vào cột d ngay.', 25: 'Thí tiếp. Mọi quân Trắng đều tham chiến, quân Đen còn ở nhà.', 31: 'Thí hậu!', 33: 'Xe và tượng chiếu hết. Đen còn dư rất nhiều quân nhưng không quân nào kịp giúp.' } },
+{ id: 'reti', n: 'Tiểu phẩm của Réti', p: 'Réti – Tartakower, Viên 1910', w: 'w', from: 9, d: 'Chiếu đôi, gọn trong 11 nước.',
+  m: 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Qd8+ Kxd8 Bg5+ Kc7 Bd8#',
+  t: { 9: 'Nước hậu lạ mắt nhưng có ý.', 10: 'Đen mở trung tâm khi vua còn ở giữa.', 15: 'Nhập thành, bỏ mặc mã e4: một cái bẫy.', 16: 'Đen ăn mã. Sai lầm quyết định.', 17: 'Thí hậu kéo vua ra.', 19: 'Chiếu đôi: vừa tượng vừa xe.', 21: 'Chiếu hết. Nếu vua về e8 thì xe d8 chiếu hết.' } },
+{ id: 'bat-tu', n: 'Ván cờ Bất tử', p: 'Anderssen – Kieseritzky, Luân Đôn 1851', w: 'w', from: 21, d: 'Thí tượng, hai xe và hậu để thắng.',
+  m: 'e4 e5 f4 exf4 Bc4 Qh4+ Kf1 b5 Bxb5 Nf6 Nf3 Qh6 d3 Nh5 Nh4 Qg5 Nf5 c6 g4 Nf6 Rg1 cxb5 h4 Qg6 h5 Qg5 Qf3 Ng8 Bxf4 Qf6 Nc3 Bc5 Nd5 Qxb2 Bd6 Bxg1 e5 Qxa1+ Ke2 Na6 Nxg7+ Kd8 Qf6+ Nxf6 Be7#',
+  t: { 3: 'Gambit Vua, mốt của thế kỷ 19.', 21: 'Bỏ tượng b5 để giành thời gian đuổi hậu.', 27: 'Hậu Đen sắp hết đường.', 33: 'Mã nhảy vào tâm bàn cờ.', 35: 'Mời Đen ăn cả hai xe.', 37: 'Đóng đường về của hậu Đen. Nước quan trọng nhất ván.', 43: 'Thí nốt hậu.', 45: 'Ba quân nhẹ chiếu hết trong khi Đen còn gần như đủ quân.' } },
+{ id: 'thuong-xanh', n: 'Ván cờ Thường xanh', p: 'Anderssen – Dufresne, Berlin 1852', w: 'w', from: 31, d: 'Đòn phối hợp dài và đẹp của lối chơi lãng mạn.',
+  m: 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O d3 Qb3 Qf6 e5 Qg6 Re1 Nge7 Ba3 b5 Qxb5 Rb8 Qa4 Bb6 Nbd2 Bb7 Ne4 Qf5 Bxd3 Qh5 Nf6+ gxf6 exf6 Rg8 Rad1 Qxf3 Rxe7+ Nxe7 Qxd7+ Kxd7 Bf5+ Ke8 Bd7+ Kf8 Bxe7#',
+  t: { 7: 'Gambit Evans: thí tốt để giành thời gian.', 15: 'Hậu và tượng cùng nhắm f7.', 33: 'Thí mã mở cột e.', 37: 'Đưa quân cuối cùng vào trận.', 38: 'Đen dọa chiếu hết ở g2, nhưng tới lượt Trắng.', 39: 'Bắt đầu đòn phối hợp.', 41: 'Thí hậu!', 43: 'Chiếu đôi.', 47: 'Hai tượng và tốt f6 khép lại ván cờ.' } },
+{ id: 'lasker-thomas', n: 'Cuộc săn vua', p: 'Edward Lasker – Thomas, Luân Đôn 1912', w: 'w', from: 21, d: 'Vua đen bị kéo đi hết bàn cờ.',
+  m: 'd4 e6 Nf3 f5 Nc3 Nf6 Bg5 Be7 Bxf6 Bxf6 e4 fxe4 Nxe4 b6 Ne5 O-O Bd3 Bb7 Qh5 Qe7 Qxh7+ Kxh7 Nxf6+ Kh6 Neg4+ Kg5 h4+ Kf4 g3+ Kf3 Be2+ Kg2 Rh2+ Kg1 Kd2#',
+  t: { 19: 'Dọa mã ăn f6 rồi hậu ăn h7.', 21: 'Thí hậu, mở cuộc săn.', 23: 'Chiếu đôi: vua không thể ở lại.', 27: 'Từng quân một đuổi vua đi tiếp.', 31: 'Vua Đen đã sang đất Trắng.', 35: 'Chiếu hết bằng nước đi vua! Nhập thành xa cũng chiếu hết.' } },
+{ id: 'fischer', n: 'Ván cờ Thế kỷ', p: 'Donald Byrne – Fischer (13 tuổi), New York 1956', w: 'b', from: 22, d: 'Fischer 13 tuổi cầm Đen, bỏ hậu để thắng.',
+  m: 'Nf3 Nf6 c4 g6 Nc3 Bg7 d4 O-O Bf4 d5 Qb3 dxc4 Qxc4 c6 e4 Nbd7 Rd1 Nb6 Qc5 Bg4 Bg5 Na4 Qa3 Nxc3 bxc3 Nxe4 Bxe7 Qb6 Bc4 Nxc3 Bc5 Rfe8+ Kf1 Be6 Bxb6 Bxc4+ Kg1 Ne2+ Kf1 Nxd4+ Kg1 Ne2+ Kf1 Nc3+ Kg1 axb6 Qb4 Ra4 Qxb6 Nxd1 h3 Rxa2 Kh2 Nxf2 Re1 Rxe1 Qd8+ Bf8 Nxe1 Bd5 Nf3 Ne4 Qb8 b5 h4 h5 Ne5 Kg7 Kg1 Bc5+ Kf1 Ng3+ Ke1 Bb4+ Kd1 Bb3+ Kc1 Ne2+ Kb1 Nc3+ Kc1 Rc2#',
+  t: { 21: 'Trắng chưa nhập thành mà đã đi tượng hai lần.', 22: 'Mã nhảy vào ô bị nhắm! Nếu Trắng ăn, Đen lấy lại e4 và mở cột e.', 26: 'Vua Trắng còn ở giữa, cột e sắp mở.', 34: 'Bỏ hậu! Một trong những nước nổi tiếng nhất lịch sử.', 36: 'Bắt đầu "cối xay": chiếu mở liên tục và ăn dần.', 46: 'Lấy lại quân, giờ Đen có xe, hai tượng và tốt cho hậu.', 50: 'Ăn thêm xe.', 60: 'Các quân Đen phối hợp hoàn hảo, hậu Trắng đứng ngoài.', 82: 'Chiếu hết.' } },
+];
