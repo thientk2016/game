@@ -5,10 +5,17 @@
 <title>Rubik mầm non</title>
 <meta name="claude:search" content="Ứng dụng tiếng Việt dạy giải khối Rubik 2×2 và 3×3 cho người mới và trẻ em. Xem khối 3D xoay từng bước theo bài học, tô màu khối thật để được chỉ cách giải, tập xoay trên màn hình và bấm giờ. Nền xanh ngọc, khối Rubik nhiều màu. Rubik's cube tutorial, solver and timer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Rubik mầm non">
+<meta name="theme-color" content="#5cc9c4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#5cc9c4,#0d4a4c);--panel:light-dark(#fff,#0b2f31);--ink:light-dark(#0c2b2d,#eafaf8);--soft:light-dark(#e3f5f3,#14474a);--mute:light-dark(#3f6163,#a5cfcc);--btn:light-dark(#0c2b2d,#eafaf8);--btnink:light-dark(#fff,#0c2b2d);--sun:#ffd91a;--bad:light-dark(#b3123a,#ff9db2)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Màu viết kiểu cũ để iPad đời cũ cũng hiểu (không dùng light-dark) */
+:root{color-scheme:light;--bg:#5cc9c4;--panel:#fff;--ink:#0c2b2d;--soft:#e3f5f3;--mute:#3f6163;--btn:#0c2b2d;--btnink:#fff;--sun:#ffd91a;--bad:#b3123a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d4a4c;--panel:#0b2f31;--ink:#eafaf8;--soft:#14474a;--mute:#a5cfcc;--btn:#eafaf8;--btnink:#0c2b2d;--bad:#ff9db2}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d4a4c;--panel:#0b2f31;--ink:#eafaf8;--soft:#14474a;--mute:#a5cfcc;--btn:#eafaf8;--btnink:#0c2b2d;--bad:#ff9db2}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:'Baloo 2',Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
@@ -343,7 +350,7 @@ function readColors(paint, n) {
   const need = SOLVED.filter(i => n === 3 || STK[i].kind === 3), blank = need.filter(i => !paint[i]);
   if (blank.length) return { error: `Còn ${blank.length} ô chưa tô màu.`, bad: [] };
   for (const f in FACE) { const c = need.filter(i => paint[i] === f).length, w = n * n; if (c !== w) return { error: `Màu ${COLOR[f]} đang có ${c} ô, phải đúng ${w} ô.`, bad: [] }; }
-  const groups = {}; SOLVED.forEach(i => (groups[STK[i].p] ??= []).push(i));
+  const groups = {}; SOLVED.forEach(i => (groups[STK[i].p] = groups[STK[i].p] || []).push(i));
   const s = [...SOLVED], used = new Set();
   for (const k in groups) {
     const g = groups[k]; if (n === 2 && STK[g[0]].kind !== 3) continue;
@@ -359,7 +366,8 @@ function readColors(paint, n) {
 }
 </script>
 <script>
-{
+// Bọc bằng hàm, không dùng khối { } trần: Safari cũ chạy sai hàm khai báo trong khối trần
+(() => {
 const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -380,7 +388,7 @@ class Cube {
   fit() { this.el.style.fontSize = Math.min(this.stage.clientWidth, this.stage.clientHeight) / (this.n === 2 ? 3.7 : 5.1) + 'px'; }
   build(n) {
     this.n = n; this.el.textContent = ''; this.cubies = []; this.cell = [];
-    const by = {}; STK.forEach((k, i) => (by[k.p] ??= []).push(i));
+    const by = {}; STK.forEach((k, i) => (by[k.p] = by[k.p] || []).push(i));
     for (const g of Object.values(by)) {
       const p = STK[g[0]].p; if (n === 2 && STK[g[0]].kind !== 3) continue;
       const c = document.createElement('div'); c.className = 'cubie';
@@ -461,7 +469,7 @@ class Player {
   load({ n, start, chunks, mask, rest, chunkStop }) {
     this.halt(); if (this.cube.n !== n) this.cube.build(n); this.mask = mask; this.rest = rest; this.chunkStop = chunkStop;
     this.moves = []; this.chunks = chunks.map(c => { const from = this.moves.length; this.moves.push(...c.m); return { ...c, from, to: this.moves.length }; });
-    this.states = [start]; this.moves.forEach(m => this.states.push(applyMoves(this.states.at(-1), [m])));
+    this.states = [start]; this.moves.forEach(m => this.states.push(applyMoves(this.states[this.states.length - 1], [m])));
     this.ctl.hidden = !this.moves.length; this.jump(0);
   }
   ci(i) { const k = this.chunks.findIndex(c => i < c.to); return k < 0 ? this.chunks.length - 1 : k; }
@@ -595,7 +603,7 @@ function runSolve() {
   const a = solve(r.state, n);
   if (a.error) { $('perr').textContent = `${WHY[a.error]} Khối như vậy không thể giải bằng cách xoay. Kiểm tra lại màu; nếu màu đúng thì khối từng bị tháo ra lắp sai, cần gỡ mảnh đó ra lắp lại.`; return; }
   sol = a; const total = a.steps.reduce((t, x) => t + x.m.length, 0); $('shead').textContent = `Giải xong sau ${total} nước`;
-  const groups = []; a.steps.forEach((x, i) => { const g = groups.at(-1); if (g?.id === x.lesson) { g.b = i; g.c += x.m.length; } else groups.push({ id: x.lesson, a: i, b: i, c: x.m.length }); });
+  const groups = []; a.steps.forEach((x, i) => { const g = groups[groups.length - 1]; if (g?.id === x.lesson) { g.b = i; g.c += x.m.length; } else groups.push({ id: x.lesson, a: i, b: i, c: x.m.length }); });
   $('parts').innerHTML = groups.map(g => `<button data-a="${g.a}" data-b="${g.b}"><span>${lesson(g.id).t}</span><span>${g.c} nước</span></button>`).join('');
   $('paintv').hidden = true; $('solv').hidden = false; sp.load({ n, start: a.start, chunks: a.steps, chunkStop: true }); sp.cube.fit(); scrollTo(0, 0);
 }
@@ -665,7 +673,7 @@ function route() {
 }
 addEventListener('hashchange', route);
 drawWho(); drawTiles(); drawLesson(); drawPaint(); drawBest(); resetFree(); route();
-}
+})();
 </script>
 </body>
 </html>
