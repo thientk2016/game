@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Rubik mầm non</title>
+<meta name="claude:search" content="Ứng dụng tiếng Việt dạy giải khối Rubik 2×2 và 3×3 cho người mới và trẻ em. Xem khối 3D xoay từng bước theo bài học, tô màu khối thật để được chỉ cách giải, tập xoay trên màn hình và bấm giờ. Nền xanh ngọc, khối Rubik nhiều màu. Rubik's cube tutorial, solver and timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#5cc9c4,#0d4a4c);--panel:light-dark(#fff,#0b2f31);--ink:light-dark(#0c2b2d,#eafaf8);--soft:light-dark(#e3f5f3,#14474a);--mute:light-dark(#3f6163,#a5cfcc);--btn:light-dark(#0c2b2d,#eafaf8);--btnink:light-dark(#fff,#0c2b2d);--sun:#ffd91a;--bad:light-dark(#b3123a,#ff9db2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:34px}h2{font-size:32px}h3{font-size:20px}
+p{margin:0;max-width:65ch}ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+header,main{max-width:1240px;margin:auto;padding:16px max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+button,input,select{font:700 16px/1.2 Nunito,system-ui,sans-serif;min-height:44px;border:0;border-radius:12px;color:inherit}
+button{cursor:pointer;padding:8px 16px;background:var(--soft);color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--btn);color:var(--btnink)}
+button.sun{background:var(--sun);color:#1b1800}
+input,select{background:var(--panel);color:var(--ink);padding:8px 12px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:16px}
+nav a{display:grid;place-items:center;min-height:44px;padding:6px 14px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:800;text-align:center;line-height:1.15}
+nav a[aria-current]{background:var(--btn);color:var(--btnink)}
+#who button{background:none;border:2px solid var(--ink)}
+#who button[aria-pressed=true]{background:var(--sun);color:#1b1800}
+#who input{width:110px}
+.duo{display:grid;gap:20px;align-items:start}
+@media(min-width:820px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:24px;padding:clamp(18px,3vw,30px);display:grid;gap:16px}
+.stage{height:clamp(270px,42vw,400px);display:grid;place-items:center;perspective:1100px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+.stage.free{touch-action:none}
+.cube,.cubie,.cubie i{position:absolute;transform-style:preserve-3d}
+.cube{position:relative;width:0;height:0}
+.cubie i{width:1em;height:1em;left:-.5em;top:-.5em;background:#15191b;border-radius:.1em;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cubie b{position:absolute;inset:.055em;border-radius:.13em}
+.cubie.hot b{box-shadow:inset 0 0 0 .06em #0c2b2d,inset 0 0 0 .11em #fff}
+.cU{background:#ffdc14}.cD{background:#fff}.cF{background:#12a150}.cB{background:#1559d6}.cR{background:#ff7a0a}.cL{background:#d3132b}.cX{background:#7f8d8f}
+.say{background:var(--panel);border-radius:16px;padding:12px 16px;min-height:76px;display:grid;align-content:center}
+.say b{font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-width:46px;padding:6px 8px;font:700 20px/1 'Baloo 2',sans-serif;background:var(--panel)}
+.chips .past{opacity:.5}.chips .now{background:var(--sun);color:#1b1800}
+.player{display:grid;gap:10px}
+.player .row{justify-content:center}
+.tiles{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:20px}
+.tiles section{display:grid;gap:6px}
+.tiles h3{font-size:18px}
+.tiles button{width:44px;padding:0;background:var(--panel);font:700 19px/1 'Baloo 2',sans-serif;border:3px solid var(--panel)}
+.tiles .done{background:var(--sun);color:#1b1800;border-color:var(--sun)}
+.tiles [aria-current]{border-color:var(--ink)}
+.cases button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.formula{font:700 clamp(23px,5vw,30px)/1.3 'Baloo 2',sans-serif;background:var(--sun);color:#1b1800;border-radius:14px;padding:10px 16px}
+.faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:460px}
+.faces button{padding:5px;display:grid;gap:2px;border:3px solid transparent;border-radius:10px;min-height:0}
+.faces button[aria-pressed=true]{border-color:var(--ink)}
+.faces button.bad{border-color:var(--bad)}
+.faces i{aspect-ratio:1;border-radius:3px}
+.big{display:grid;gap:8px;background:#15191b;padding:10px;border-radius:18px;width:min(280px,100%)}
+.big button{aspect-ratio:1;padding:0;border-radius:12px;color:#0c2b2d}
+.big button:disabled{opacity:1}
+.big button.bad{outline:4px dashed #fff;outline-offset:-10px;box-shadow:inset 0 0 0 7px #0c2b2d}
+.pal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pal button{display:flex;gap:8px;align-items:center;padding:6px 10px;text-align:left;border:3px solid transparent;font-size:15px}
+.pal button[aria-pressed=true]{border-color:var(--ink)}
+.pal i{width:26px;height:26px;border-radius:6px;flex:none;border:2px solid #15191b}
+.none{background:#4b5658}
+.err{color:var(--bad);font-weight:800}.err:empty{display:none}
+.parts{display:grid;gap:4px}
+.parts button{display:flex;justify-content:space-between;gap:12px;text-align:left}
+.parts button[aria-current]{background:var(--sun);color:#1b1800}
+#clock{font:700 clamp(54px,11vw,84px)/1 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 4px;border-top:2px solid var(--soft)}thead th{border:0;color:var(--mute);font-size:15px}td{font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}
+[hidden]{display:none!important}
+.player .row button:not(.go,.sun){background:var(--panel)}
+@media(max-width:600px){header{gap:10px;padding-bottom:4px}nav{width:100%}nav a{flex:1;padding:6px 4px}h1{font-size:28px}h2{font-size:28px}#who{gap:6px}#who button{padding:6px 10px;font-size:15px}.tiles{gap:8px 20px;margin-bottom:8px}.tiles .row{gap:5px;flex-wrap:nowrap}.tiles section:last-child{width:100%}.tiles section:last-child button{flex:1}.player .ctl{flex-wrap:nowrap;gap:6px}.player .ctl button{padding:8px 11px;font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rubik mầm non</h1>
+  <nav aria-label="Các phần"><a href="#hoc">Học</a><a href="#giai">Giải giúp</a><a href="#tap">Tập, bấm giờ</a></nav>
+  <div id="who" class="row" role="group" aria-label="Ai đang chơi"></div>
+</header>
+<main>
+  <section id="v-hoc">
+    <div id="tiles" class="tiles"></div>
+    <div class="duo">
+      <div id="lp" class="player"></div>
+      <article class="card" id="lesson"></article>
+    </div>
+  </section>
+
+  <section id="v-giai" hidden>
+    <div class="duo" id="paintv">
+      <div class="card">
+        <h2>Tô màu khối của bạn</h2>
+        <div class="row seg" id="psize"><button id="p2">Khối 2×2</button><button id="p3">Khối 3×3</button></div>
+        <p id="phow"></p>
+        <div class="faces" id="faces"></div>
+        <div class="row"><button id="pdemo">Lấy khối mẫu</button><button id="pclear">Xóa hết màu</button></div>
+      </div>
+      <div class="card">
+        <h3 id="pface"></h3>
+        <p id="phold"></p>
+        <div class="big" id="big"></div>
+        <div class="pal" id="pal"></div>
+        <div class="row"><button id="pnext">Mặt tiếp theo</button><button class="go" id="psolve">Chỉ cách giải</button></div>
+        <p class="err" id="perr" role="alert"></p>
+      </div>
+    </div>
+    <div class="duo" id="solv" hidden>
+      <div id="sp" class="player"></div>
+      <div class="card">
+        <h2 id="shead"></h2>
+        <p>Cầm khối thật <b>giống hệt hình</b>, rồi xoay theo từng nước. Xoay xong thì so lại với hình trước khi đi tiếp.</p>
+        <p id="snote" class="say" style="background:var(--soft)"></p>
+        <div class="parts" id="parts"></div>
+        <div class="row"><button id="slesson">Xem bài học của bước này</button><button id="sback">Tô lại màu</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-tap" hidden>
+    <div class="duo">
+      <div class="player">
+        <div class="stage free" id="fstage"></div>
+        <div class="row" id="fbtn"></div>
+        <div class="row"><button id="fundo">Lùi một nước</button><button id="freset">Về khối đã giải</button><button id="fhelp">Chỉ mình giải tiếp</button></div>
+        <p class="say">Vuốt lên một ô màu để xoay lớp đó. Vuốt ra ngoài khối để nhìn các mặt khác.</p>
+      </div>
+      <div class="card">
+        <div class="row seg" id="fsize"><button id="f2">Khối 2×2</button><button id="f3">Khối 3×3</button></div>
+        <div id="clock" role="timer">0,00</div>
+        <p id="fmsg"></p>
+        <div class="row"><button class="go" id="fscr">Xáo khối trên màn hình</button><button id="real">Bấm giờ khối thật</button></div>
+        <p id="scr" class="formula" hidden></p>
+        <h3>Kỷ lục cả nhà</h3>
+        <table><thead><tr><th>Người chơi</th><th>2×2</th><th>3×3</th></tr></thead><tbody id="best"></tbody></table>
+        <div class="row"><button id="oops" hidden>Bỏ lần vừa ghi</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script id="core">
+// Lõi Rubik: mô hình khối, nước xoay và bộ giải theo đúng các bước trong bài học.
+// Quy ước cầm: vàng trên (U), trắng dưới (D), xanh lá trước (F), cam phải (R).
+const FACE = { R: [0, 1], L: [0, -1], U: [1, 1], D: [1, -1], F: [2, 1], B: [2, -1] };
+const COLOR = { U: 'vàng', D: 'trắng', F: 'xanh lá', B: 'xanh dương', R: 'cam', L: 'đỏ' };
+// tên: [trục, lớp (null = cả khối), chiều quay 90° quanh trục]
+const TURN = {
+  R: [0, 1, -1], L: [0, -1, 1], U: [1, 1, -1], D: [1, -1, 1], F: [2, 1, -1], B: [2, -1, 1],
+  M: [0, 0, 1], E: [1, 0, 1], S: [2, 0, -1], x: [0, null, -1], y: [1, null, -1],
+};
+const rot90 = (v, a) => { const b = (a + 1) % 3, c = (a + 2) % 3, r = [...v]; r[b] = -v[c]; r[c] = v[b]; return r; };
+const vec = f => { const v = [0, 0, 0]; v[FACE[f][0]] = FACE[f][1]; return v; };
+
+const STK = [], IDX = {};           // 54 ô màu: vị trí mảnh p, hướng mặt n, tên mặt f
+for (const f in FACE) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) {
+  const [a, s] = FACE[f], p = [0, 0, 0]; p[a] = s; p[(a + 1) % 3] = i; p[(a + 2) % 3] = j;
+  IDX[p + '|' + vec(f)] = STK.length; STK.push({ p, n: vec(f), f, kind: Math.abs(p[0]) + Math.abs(p[1]) + Math.abs(p[2]) });
+}
+const SOLVED = STK.map((_, i) => i);
+const PERM = {};
+for (const m in TURN) {
+  const [a, l, q] = TURN[m];
+  const once = STK.map((k, i) => {
+    if (l !== null && k.p[a] !== l) return i;
+    let p = k.p, n = k.n; for (let t = 0; t < (q > 0 ? 1 : 3); t++) { p = rot90(p, a); n = rot90(n, a); }
+    return IDX[p + '|' + n];
+  });
+  const two = once.map(i => once[i]);
+  PERM[m] = once; PERM[m + '2'] = two; PERM[m + "'"] = two.map(i => once[i]);
+}
+const seq = t => Array.isArray(t) ? t : t.trim() ? t.trim().split(/\s+/) : [];
+const applyMoves = (s, ms) => { for (const m of seq(ms)) { const d = PERM[m], r = Array(54); for (let i = 0; i < 54; i++) r[d[i]] = s[i]; s = r; } return s; };
+const invMove = m => m.endsWith('2') ? m : m.endsWith("'") ? m[0] : m + "'";
+const invert = ms => seq(ms).map(invMove).reverse();
+const times = (t, n) => Array(n).fill(t).join(' ');
+const pow = (m, k) => k ? [[m], [m + '2'], [m + "'"]][k - 1] : [];
+
+const at = (piece, f) => { const p = [0, 0, 0]; for (const c of piece) p[FACE[c][0]] = FACE[c][1]; return IDX[p + '|' + vec(f)]; };
+const col = (s, piece, f) => STK[s[at(piece, f)]].f;
+const mid = (s, f) => col(s, f, f);
+const colors = (s, piece) => [...piece].map(f => col(s, piece, f));
+const sits = (s, piece) => [...piece].every(f => col(s, piece, f) === mid(s, f));          // đúng chỗ, đúng chiều
+const placed = (s, piece) => { const c = colors(s, piece); return [...piece].every(f => c.includes(mid(s, f))); }; // đúng chỗ
+const isSolved = (s, n) => Object.keys(FACE).every(f => {
+  const c = s.filter((_, i) => STK[i].f === f && (n === 3 || STK[i].kind === 3)).map(h => STK[h].f);
+  return c.every(x => x === c[0]);
+});
+
+const ALG = {
+  hand: "R U R' U'",
+  right: "U R U' R' U' F' U F",
+  left: "U' L' U L U F U' F'",
+  cross: "F R U R' U' F'",
+  edges: "R U R' U R U2 R' U",
+  corners: "U R U' L' U R' U' L",
+  twist: "R' D' R D",
+};
+const SIDES = ['F', 'R', 'B', 'L'], TOPC = ['URF', 'UFL', 'ULB', 'UBR'], LOWC = ['DFR', 'DLF', 'DBL', 'DRB'];
+
+const ROTS = []; for (const a of ['', 'x', 'x2', "x'", 'y x', "y' x"]) for (const b of ['', 'y', 'y2', "y'"]) ROTS.push(seq(a + ' ' + b));
+// Đưa khối về đúng chiều cầm chuẩn trước khi giải
+function orient(s, n) {
+  if (n === 3) return ROTS.map(r => applyMoves(s, r)).find(t => Object.keys(FACE).every(f => mid(t, f) === f));
+  let best, top = 0;
+  for (const r of ROTS) {
+    const t = applyMoves(s, r).map((h, i) => STK[i].kind === 3 ? h : i);
+    const c = LOWC.filter(p => sits(t, p)).length; if (c > top) { top = c; best = t; }
+  }
+  return best;
+}
+
+function solve(start, n) {
+  let s = orient(start, n); const first = s, steps = [];
+  const fail = why => ({ error: why });
+  const go = (lesson, note, ...ms) => { const m = ms.flatMap(seq); if (m.length) { steps.push({ lesson, note, m }); s = applyMoves(s, m); } };
+  const HOLDS = []; for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) HOLDS.push([...pow('y', j), ...pow('U', k)]);
+  const shortest = list => list.sort((a, b) => a.len - b.len)[0];
+
+  if (n === 3) {
+    const petal = (t, f) => col(t, 'U' + f, 'U') === 'D', good = t => SIDES.filter(f => petal(t, f)).length + SIDES.filter(f => sits(t, 'D' + f)).length;
+    const MOVES = ['U', 'F', 'R', 'L', 'B', 'D'].flatMap(f => [f, f + "'", f + '2']);
+    const dig = (t, d, goal, last) => {
+      if (good(t) >= goal) return []; if (!d) return null;
+      for (const m of MOVES) { if (m[0] === last) continue; const r = dig(applyMoves(t, [m]), d - 1, goal, m[0]); if (r) return [m, ...r]; }
+      return null;
+    };
+    while (good(s) < 4) { let r = null; for (let d = 1; d < 6 && !r; d++) r = dig(s, d, good(s) + 1); if (!r) return fail('edge'); go('hoa', 'Đưa thêm một cánh trắng lên quanh tâm vàng.', r); }
+    while (SIDES.some(f => petal(s, f))) {
+      let done = false;
+      for (let k = 0; k < 4 && !done; k++) for (const f of SIDES) {
+        const t = applyMoves(s, pow('U', k));
+        if (petal(t, f) && col(t, 'U' + f, f) === f) { go('thap-trang', `Cánh trắng–${COLOR[f]} khớp tâm ${COLOR[f]} rồi thì lật xuống đáy.`, pow('U', k), f + '2'); done = true; break; }
+      }
+      if (!done) return fail('edge');
+    }
+  }
+
+  const L1 = n === 2 ? 'tang-trang' : 'goc-trang';
+  for (let g = 0; !LOWC.every(p => sits(s, p)); g++) {
+    if (g > 12) return fail('corner');
+    const c = [];
+    for (const h of HOLDS) {
+      let t = applyMoves(s, h);
+      if (!colors(t, 'URF').includes('D') || !['F', 'R'].every(f => colors(t, 'URF').includes(mid(t, f)))) continue;
+      for (let i = 1; i < 6; i++) { t = applyMoves(t, ALG.hand); if (sits(t, 'DFR')) { c.push({ h, i, len: h.length + 4 * i }); break; } }
+    }
+    const b = shortest(c);
+    if (b) go(L1, `Góc trắng nằm ngay trên chỗ của nó: làm công thức ${b.i} lần.`, b.h, times(ALG.hand, b.i));
+    else {
+      const j = [0, 1, 2, 3].find(j => { const t = applyMoves(s, pow('y', j)); return !sits(t, 'DFR') && colors(t, 'DFR').includes('D'); });
+      if (j === undefined) return fail('corner');
+      go(L1, 'Góc trắng kẹt ở tầng dưới: làm công thức 1 lần để đẩy nó lên.', pow('y', j), ALG.hand);
+    }
+  }
+
+  if (n === 3) {
+    for (let g = 0; !['FR', 'FL', 'BR', 'BL'].every(p => sits(s, p)); g++) {
+      if (g > 12) return fail('edge');
+      const c = [];
+      for (const h of HOLDS) {
+        const t = applyMoves(s, h), u = col(t, 'UF', 'U');
+        if (col(t, 'UF', 'F') !== mid(t, 'F')) continue;
+        if (u === mid(t, 'R')) c.push({ h, d: 'right', len: h.length }); if (u === mid(t, 'L')) c.push({ h, d: 'left', len: h.length });
+      }
+      const b = shortest(c);
+      if (b) go('tang-giua', `Cạnh khớp tâm trước, cần đi sang ${b.d === 'right' ? 'phải' : 'trái'}.`, b.h, ALG[b.d]);
+      else {
+        const j = [0, 1, 2, 3].find(j => { const t = applyMoves(s, pow('y', j)); return !sits(t, 'FR') && !colors(t, 'FR').includes('U'); });
+        if (j === undefined) return fail('edge');
+        go('tang-giua', 'Cạnh kẹt sai ở tầng giữa: làm công thức sang phải để đẩy nó lên.', pow('y', j), ALG.right);
+      }
+    }
+    const cross = t => SIDES.every(f => col(t, 'U' + f, 'U') === 'U');
+    const find = (t, d) => {
+      if (cross(t)) return []; if (!d) return null;
+      for (let k = 0; k < 4; k++) { const m = [...pow('U', k), ...seq(ALG.cross)], r = find(applyMoves(t, m), d - 1); if (r) return [m, ...r]; }
+      return null;
+    };
+    let r = null; for (let d = 0; d < 4 && !r; d++) r = find(s, d);
+    if (!r) return fail('flip');
+    r.forEach(m => go('thap-vang', 'Xoay tầng trên cho đúng hình, rồi làm công thức chữ thập.', m));
+
+    for (let g = 0; ; g++) {
+      if (g > 4) return fail('parity');
+      const opts = []; for (const h of HOLDS) { const t = applyMoves(s, h), ok = SIDES.filter(f => sits(t, 'U' + f)).join(''); opts.push({ h, ok, len: h.length }); }
+      const all = shortest(opts.filter(o => o.ok.length === 4)), two = shortest(opts.filter(o => o.ok === 'RB')), opp = shortest(opts.filter(o => o.ok === 'FB'));
+      if (all) { go('canh-vang', 'Xoay tầng trên cho 4 cạnh khớp tâm.', all.h); break; }
+      if (two) go('canh-vang', 'Hai cạnh đúng nằm ở phía sau và bên phải, rồi làm công thức.', two.h, ALG.edges);
+      else if (opp) go('canh-vang', 'Hai cạnh đúng đối diện nhau: làm công thức 1 lần rồi xem lại.', opp.h, ALG.edges);
+      else return fail('parity');
+    }
+  }
+
+  const L2 = n === 2 ? 'goc-vang-2' : 'goc-vang', L3 = n === 2 ? 'lat-goc-2' : 'lat-goc';
+  for (let g = 0; ; g++) {
+    if (g > 6) return fail('parity');
+    const opts = [];
+    for (let a = 0; a < (n === 2 ? 4 : 1); a++) for (let j = 0; j < 4; j++) {
+      const h = [...pow('U', a), ...pow('y', j)], t = applyMoves(s, h);
+      opts.push({ h, c: TOPC.filter(p => placed(t, p)).length, fr: placed(t, 'URF'), len: h.length });
+    }
+    const all = shortest(opts.filter(o => o.c === 4)), one = shortest(opts.filter(o => o.c === 1 && o.fr));
+    if (all) { go(L2, 'Xoay tầng trên cho 4 góc về đúng chỗ.', all.h); break; }
+    if (one) go(L2, 'Góc đúng chỗ nằm ở trước–phải, rồi làm công thức.', one.h, ALG.corners);
+    else go(L2, 'Chưa có góc nào đúng chỗ: làm công thức 1 lần rồi xem lại.', ALG.corners);
+  }
+
+  for (let g = 0; g < 5; g++) {
+    const k = [0, 1, 2, 3].find(k => col(applyMoves(s, pow('U', k)), 'URF', 'U') !== 'U');
+    if (k === undefined) break;
+    const pre = pow('U', k); let t = applyMoves(s, pre), i = 0;
+    while (col(t, 'URF', 'U') !== 'U' && i < 5) { t = applyMoves(t, times(ALG.twist, 2)); i += 2; }
+    go(L3, `Góc trước–phải: làm công thức ${i} lần cho tới khi vàng lên trên. Đừng xoay cả khối!`, pre, times(ALG.twist, i));
+  }
+  const k = [0, 1, 2, 3].find(k => isSolved(applyMoves(s, pow('U', k)), n));
+  if (k === undefined) return fail('twist');
+  go(L3, 'Xoay tầng trên một cái cuối cùng. Xong!', pow('U', k));
+  return { start: first, steps };
+}
+
+// Ô (hàng, cột) của từng mặt khi nhìn thẳng vào mặt đó
+function faceGrid(f, n) {
+  const v = n === 3 ? [-1, 0, 1] : [-1, 1], out = [];
+  for (const r of v) for (const c of v) {
+    const p = { F: [c, -r, 1], B: [-c, -r, -1], R: [1, -r, -c], L: [-1, -r, c], U: [c, 1, r], D: [c, -1, -r] }[f];
+    out.push(IDX[p + '|' + vec(f)]);
+  }
+  return out;
+}
+const det = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+// Từ màu người dùng tô (chỉ số ô -> chữ mặt) dựng lại trạng thái khối
+function readColors(paint, n) {
+  const need = SOLVED.filter(i => n === 3 || STK[i].kind === 3), blank = need.filter(i => !paint[i]);
+  if (blank.length) return { error: `Còn ${blank.length} ô chưa tô màu.`, bad: [] };
+  for (const f in FACE) { const c = need.filter(i => paint[i] === f).length, w = n * n; if (c !== w) return { error: `Màu ${COLOR[f]} đang có ${c} ô, phải đúng ${w} ô.`, bad: [] }; }
+  const groups = {}; SOLVED.forEach(i => (groups[STK[i].p] ??= []).push(i));
+  const s = [...SOLVED], used = new Set();
+  for (const k in groups) {
+    const g = groups[k]; if (n === 2 && STK[g[0]].kind !== 3) continue;
+    const want = g.map(i => paint[i]), name = want.map(f => COLOR[f]).join(' – ');
+    const home = Object.keys(groups).find(h => groups[h].length === g.length && groups[h].every(i => want.includes(STK[i].f)) && new Set(want).size === g.length);
+    const map = home && want.map(c => groups[home].find(i => STK[i].f === c));
+    const ok = map && (g.length < 3 || det(...g.map(i => STK[i].n)) === det(...map.map(i => STK[i].n)));
+    if (!ok) return { error: `Mảnh ${name} không có trên khối Rubik. Xem lại các ô được khoanh.`, bad: g };
+    if (used.has(home)) return { error: `Mảnh ${name} xuất hiện hai lần. Xem lại các ô được khoanh.`, bad: g };
+    used.add(home); g.forEach((i, j) => s[i] = map[j]);
+  }
+  return { state: s };
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// ---------- Dữ liệu lưu trên máy này ----------
+const KEY = 'rubik-ca-nha';
+let db = { names: ['Người lớn', 'Bé 1', 'Bé 2'], me: 0, done: [[], [], []], best: [{}, {}, {}], lesson: 'khoi', pn: 2, paint: { 2: {}, 3: {} }, fn: 2 };
+try { db = { ...db, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+
+// ---------- Khối 3D ----------
+const SPIN = { F: '', B: 'rotateY(180deg)', R: 'rotateY(90deg)', L: 'rotateY(-90deg)', U: 'rotateX(90deg)', D: 'rotateX(-90deg)' };
+class Cube {
+  constructor(stage, n, onSwipe) {
+    this.stage = stage; this.onSwipe = onSwipe; this.rx = -27; this.ry = -34; this.job = 0;
+    stage.innerHTML = '<div class="cube"></div>'; this.el = stage.firstChild; this.build(n); this.look(); this.drag();
+    const fit = new ResizeObserver(() => this.fit()); fit.observe(stage);
+  }
+  fit() { this.el.style.fontSize = Math.min(this.stage.clientWidth, this.stage.clientHeight) / (this.n === 2 ? 3.7 : 5.1) + 'px'; }
+  build(n) {
+    this.n = n; this.el.textContent = ''; this.cubies = []; this.cell = [];
+    const by = {}; STK.forEach((k, i) => (by[k.p] ??= []).push(i));
+    for (const g of Object.values(by)) {
+      const p = STK[g[0]].p; if (n === 2 && STK[g[0]].kind !== 3) continue;
+      const c = document.createElement('div'); c.className = 'cubie';
+      for (const f in FACE) {
+        const e = document.createElement('i'), i = g.find(i => STK[i].f === f); e.style.transform = SPIN[f] + ' translateZ(.5em)';
+        if (i !== undefined) { const b = document.createElement('b'); b.dataset.i = i; e.append(b); this.cell[i] = b; }
+        c.append(e);
+      }
+      const k = n === 2 ? .5 : 1; c.home = `translate3d(${p[0] * k}em,${-p[1] * k}em,${p[2] * k}em)`; c.style.transform = c.home; c.p = p;
+      this.el.append(c); this.cubies.push(c);
+    }
+    this.fit();
+  }
+  look() { this.el.style.transform = `rotateX(${this.rx}deg) rotateY(${this.ry}deg)`; }
+  flip() { this.ry += 180; this.look(); }
+  set(s, mask) { this.job++; this.s = s; this.mask = mask; this.cubies.forEach(c => c.style.transform = c.home); this.cell.forEach((b, i) => b.className = 'c' + (mask && !mask(s[i]) ? 'X' : STK[s[i]].f)); }
+  hot(m) { const t = m && TURN[m[0]]; this.cubies.forEach(c => c.classList.toggle('hot', !!t && t[1] !== null && c.p[t[0]] === t[1])); }
+  turn(m, ms) { // xoay có hoạt hình; trả về false nếu bị ngắt giữa chừng
+    const end = applyMoves(this.s, [m]), mask = this.mask, [a, l, q] = TURN[m[0]], deg = q * 90 * (m.endsWith('2') ? 2 : m.endsWith("'") ? -1 : 1) * (a === 1 ? 1 : -1);
+    const part = this.cubies.filter(c => l === null || c.p[a] === l), job = ++this.job, t0 = performance.now();
+    if (calm.matches) ms = 0; if (m.endsWith('2')) ms *= 1.5;
+    return new Promise(ok => {
+      const step = now => {
+        if (job !== this.job) return ok(false);
+        const t = ms ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1, e = t * t * (3 - 2 * t);
+        if (t === 1) { this.set(end, mask); return ok(true); }
+        part.forEach(c => c.style.transform = `rotate${'XYZ'[a]}(${deg * e}deg) ${c.home}`); requestAnimationFrame(step);
+      };
+      step(t0);
+    });
+  }
+  drag() {
+    let d = null; const st = this.stage;
+    st.addEventListener('pointerdown', e => { const i = this.onSwipe && e.target.dataset.i; d = { x: e.clientX, y: e.clientY, i: i === undefined ? null : i && +i, id: e.pointerId }; if (!this.onSwipe) d.i = null; st.setPointerCapture(e.pointerId); });
+    st.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (d.i === null) { this.ry += dx * .5; this.rx = Math.max(-80, Math.min(80, this.rx - dy * .5)); d.x = e.clientX; d.y = e.clientY; this.look(); }
+      else if (Math.hypot(dx, dy) > 16) { const m = this.swipe(d.i, dx, dy); d = null; if (m) this.onSwipe(m); }
+    });
+    const stop = () => d = null; st.addEventListener('pointerup', stop); st.addEventListener('pointercancel', stop);
+  }
+  swipe(i, dx, dy) {
+    const { p, n } = STK[i], ay = this.ry * Math.PI / 180, ax = this.rx * Math.PI / 180; let best = 0, dir;
+    for (let a = 0; a < 3; a++) if (!n[a]) for (const s of [1, -1]) {
+      const v = [0, 0, 0]; v[a] = s; const x = v[0], y = -v[1], z = v[2];
+      const X = x * Math.cos(ay) + z * Math.sin(ay), Z = z * Math.cos(ay) - x * Math.sin(ay), Y = y * Math.cos(ax) - Z * Math.sin(ax);
+      const w = (X * dx + Y * dy) / Math.hypot(X, Y); if (w > best) { best = w; dir = v; }
+    }
+    if (!dir) return;
+    const w = [n[1] * dir[2] - n[2] * dir[1], n[2] * dir[0] - n[0] * dir[2], n[0] * dir[1] - n[1] * dir[0]], a = w.findIndex(v => v);
+    const m = Object.keys(TURN).find(m => TURN[m][0] === a && TURN[m][1] === p[a]); return TURN[m][2] === w[a] ? m : m + "'";
+  }
+}
+
+// ---------- Trình chiếu từng nước ----------
+const SAY = {
+  R: ['Mặt phải', 'vuốt lên', 'vuốt xuống'], L: ['Mặt trái', 'vuốt xuống', 'vuốt lên'], U: ['Mặt trên', 'gạt sang trái', 'gạt sang phải'], D: ['Mặt dưới', 'gạt sang phải', 'gạt sang trái'],
+  F: ['Mặt trước', 'xoay theo kim đồng hồ', 'xoay ngược kim đồng hồ'], B: ['Mặt sau', 'phần trên gạt sang trái', 'phần trên gạt sang phải'], y: ['Xoay cả khối', 'sang trái: mặt phải thành mặt trước', 'sang phải: mặt trái thành mặt trước'],
+};
+const say = m => { const t = SAY[m[0]]; return m.endsWith('2') ? (m[0] === 'y' ? 'Xoay cả khối ra sau: mặt sau thành mặt trước' : t[0] + ' xoay hai lần (nửa vòng)') : `${t[0]} ${t[m.endsWith("'") ? 2 : 1]}`; };
+const show = el => { if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+class Player {
+  constructor(root, id, onStep) {
+    root.innerHTML = `<div class="stage"></div><div class="say" aria-live="polite"></div><div class="chips"></div>
+      <div class="row ctl"><button id="${id}-first">Từ đầu</button><button id="${id}-prev">Lùi</button><button class="sun" id="${id}-play">Tự chạy</button><button class="go" id="${id}-next">Nước tiếp</button></div>
+      <div class="row"><button id="${id}-flip">Xem phía sau</button><select id="${id}-speed" aria-label="Tốc độ"><option value="1100">Chậm</option><option value="600" selected>Vừa</option><option value="280">Nhanh</option></select></div>`;
+    this.onStep = onStep; this.cube = new Cube(root.firstChild, 3); this.sayEl = root.querySelector('.say'); this.chips = root.querySelector('.chips'); this.ctl = root.querySelector('.ctl');
+    this.b = k => $(id + '-' + k); this.run = 0;
+    this.b('first').onclick = () => { this.halt(); this.jump(this.chunks[this.ci(this.i)]?.from === this.i ? 0 : this.chunks[this.ci(this.i)].from); };
+    this.b('prev').onclick = () => { this.halt(); this.jump(this.i - 1); };
+    this.b('next').onclick = () => { this.halt(); this.step(); };
+    this.b('play').onclick = () => this.playing ? this.halt() : this.play();
+    this.b('flip').onclick = () => this.cube.flip();
+    this.chips.onclick = e => { const k = e.target.dataset.k; if (k) { this.halt(); this.jump(+k); } };
+  }
+  ms() { return +this.b('speed').value; }
+  load({ n, start, chunks, mask, rest, chunkStop }) {
+    this.halt(); if (this.cube.n !== n) this.cube.build(n); this.mask = mask; this.rest = rest; this.chunkStop = chunkStop;
+    this.moves = []; this.chunks = chunks.map(c => { const from = this.moves.length; this.moves.push(...c.m); return { ...c, from, to: this.moves.length }; });
+    this.states = [start]; this.moves.forEach(m => this.states.push(applyMoves(this.states.at(-1), [m])));
+    this.ctl.hidden = !this.moves.length; this.jump(0);
+  }
+  ci(i) { const k = this.chunks.findIndex(c => i < c.to); return k < 0 ? this.chunks.length - 1 : k; }
+  jump(i) { this.i = Math.max(0, Math.min(this.moves.length, i)); this.cube.set(this.states[this.i], this.mask); this.draw(); }
+  draw() {
+    const { i, moves } = this, c = this.chunks[this.ci(i)], m = moves[i];
+    this.chips.innerHTML = c ? c.m.map((x, k) => `<button data-k="${c.from + k}" class="${c.from + k < i ? 'past' : c.from + k === i ? 'now' : ''}" aria-label="Tới nước ${x}">${x}</button>`).join('') : '';
+    this.sayEl.innerHTML = m ? `<span><b>${m}</b> · ${say(m)}</span>` : `<span>${moves.length ? 'Xong phần này! Bấm “Từ đầu” để xem lại.' : this.rest || ''}</span>`;
+    this.cube.hot(m); this.b('next').disabled = !m; this.b('prev').disabled = this.b('first').disabled = !i; this.b('play').disabled = !m;
+    this.onStep?.(this.ci(i), i);
+  }
+  async step() {
+    if (this.i >= this.moves.length) return; const k = this.i; this.cube.set(this.states[k], this.mask); this.cube.hot(this.moves[k]);
+    this.i = k + 1; const ok = await this.cube.turn(this.moves[k], this.ms()); if (ok && this.i === k + 1) this.draw(); return ok;
+  }
+  halt() { this.run++; this.playing = false; this.b('play').textContent = 'Tự chạy'; }
+  async play() {
+    const r = ++this.run; this.playing = true; this.b('play').textContent = 'Dừng'; const c = this.ci(this.i);
+    while (r === this.run && this.i < this.moves.length && (!this.chunkStop || this.ci(this.i) === c)) { if (!await this.step()) break; await wait(this.ms() * .5); }
+    if (r === this.run) this.halt();
+  }
+}
+
+// ---------- Bài học ----------
+const kind = k => h => STK[h].kind === k, inLow = h => STK[h].p[1] < 1, white = h => { const { p, kind } = STK[h]; return kind === 2 && p[1] === -1; };
+const own = piece => { const p = STK[at(piece, piece[0])].p + ''; return h => STK[h].p + '' === p; };
+const any = (...fs) => h => fs.some(f => f(h)), center = kind(1), low1 = h => STK[h].p[1] === -1, yellow = h => STK[h].f === 'U', topEdge = h => STK[h].kind === 2 && STK[h].p[1] === 1;
+const DAISY = 'F2 R2 B2 L2', handCase = (w, k) => [`Trắng nhìn ${w}: ${k} lần`, times(ALG.hand, k)];
+const whiteCases = [handCase('sang phải', 1), handCase('lên trên', 3), handCase('ra trước', 5)];
+const cornerText = `<p>Tìm một góc có màu trắng ở tầng trên. Xoay tầng trên để nó nằm <b>ngay trên chỗ của nó</b>, ở phía trước bên phải. Rồi lặp lại công thức cho tới khi góc rơi xuống đúng, mặt trắng úp xuống đáy.</p>`;
+const LESSONS = [
+  { id: 'khoi', g: 'Làm quen', n: 3, t: 'Khối Rubik có ba loại mảnh', cases: [['Góc: 3 màu', '', kind(3)], ['Cạnh: 2 màu', '', kind(2)], ['Tâm: 1 màu', '', center], ['Khối 2×2', '', null, 2]],
+    rest: 'Kéo ngón tay trên khối để xem mọi phía.',
+    h: `<ul><li><b>Góc</b> có 3 màu. Khối nào cũng có 8 góc.</li><li><b>Cạnh</b> có 2 màu. Chỉ khối 3×3 có, tổng cộng 12 cạnh.</li><li><b>Tâm</b> có 1 màu và không bao giờ đổi chỗ với nhau. Tâm xanh lá nghĩa là cả mặt đó sẽ thành xanh lá.</li></ul><p>Khối 2×2 chỉ có 8 góc, nên học 2×2 trước là dễ nhất. Ba công thức của 2×2 được dùng lại y nguyên ở 3×3.</p>` },
+  { id: 'ky-hieu', g: 'Làm quen', n: 3, t: 'Mỗi chữ cái là một cái xoay', cases: ['R', "R'", 'L', "L'", 'U', "U'", 'D', "D'", 'F', "F'", 'B', "B'", 'R2', 'y'].map(m => [m, m]),
+    h: `<p>Bấm từng chữ rồi bấm <b>Nước tiếp</b> để xem. Cầm khối thật và làm theo.</p><ul><li><b>R</b> phải, <b>L</b> trái, <b>U</b> trên, <b>D</b> dưới, <b>F</b> trước, <b>B</b> sau.</li><li>Chữ trơn: xoay theo kim đồng hồ, như thể bạn đang nhìn thẳng vào mặt đó.</li><li>Có dấu phẩy, như <b>R'</b>: xoay ngược lại.</li><li>Có số 2, như <b>R2</b>: xoay hai lần.</li><li><b>y</b>: xoay cả khối trong tay, không xoay lớp nào.</li></ul><p>Cầm khối với <b>vàng ở trên, trắng ở dưới</b> trong mọi bài sau.</p>` },
+
+  { id: 'tang-trang', g: 'Khối 2×2', n: 2, t: 'Xếp xong tầng trắng', f: ALG.hand, cases: [...whiteCases, ['Góc kẹt ở dưới', times(ALG.hand, 2), null, 2]],
+    h: cornerText + `<p>Góc trắng đầu tiên: chỉ cần đặt nó xuống đáy. Các góc sau phải khớp màu hai bên với góc đã xong.</p><p>Góc trắng nằm dưới mà sai? Đưa nó về trước–phải, làm công thức một lần để đẩy nó lên.</p>` },
+  { id: 'goc-vang-2', g: 'Khối 2×2', n: 2, t: 'Đưa bốn góc trên về đúng chỗ', f: ALG.corners, cases: [['Làm 1 lần', ALG.corners], ['Làm 2 lần', times(ALG.corners, 2)]],
+    h: `<p>Góc “đúng chỗ” là góc có đủ ba màu của chỗ đó, <b>kể cả khi nó đang bị lật</b>.</p><ul><li>Xoay tầng trên cho tới khi có <b>đúng một</b> góc đúng chỗ.</li><li>Xoay cả khối để góc đó nằm trước–phải, rồi làm công thức. Chưa xong thì làm thêm một lần.</li><li>Xoay kiểu gì cũng không ra đúng một góc? Cứ làm công thức một lần rồi xem lại.</li></ul>` },
+  { id: 'lat-goc-2', g: 'Khối 2×2', n: 2, t: 'Lật góc cho vàng lên trên', f: ALG.twist, cases: [['Cả bước', `${times(ALG.twist, 2)} U ${times(ALG.twist, 4)} U'`]],
+    h: `<p>Đưa góc chưa vàng về trước–phải. Lặp công thức cho tới khi vàng lên trên: luôn là 2 hoặc 4 lần.</p><ul><li>Xong một góc, <b>chỉ xoay tầng trên</b> để đưa góc tiếp theo về trước–phải. Không xoay cả khối.</li><li>Giữa chừng tầng dưới sẽ trông như hỏng. Đừng dừng lại, góc cuối xong là nó tự lành.</li></ul>` },
+
+  { id: 'hoa', g: 'Khối 3×3', n: 3, t: 'Làm bông hoa trắng nhụy vàng', mask: any(center, white), cases: [['Cánh ở tầng giữa', 'R', DAISY], ['Cánh ở đáy', 'F2', DAISY], ['Cánh bị ngược', "F U' R U", DAISY]],
+    h: `<p>Đưa bốn <b>cạnh trắng</b> lên quanh tâm vàng, mặt trắng ngửa lên trên.</p><ul><li>Bước này không có công thức, cứ thử và nhìn.</li><li>Trước khi xoay một mặt lên, nhìn xem trên đó có cánh nào chưa. Có rồi thì xoay tầng trên cho nó tránh ra.</li></ul>` },
+  { id: 'thap-trang', g: 'Khối 3×3', n: 3, t: 'Úp bông hoa thành chữ thập trắng', mask: any(center, white), cases: [['Một cánh', 'U F2'], ['Cả bốn cánh', "U' F2 R2 U B2 U2 L2"]],
+    h: `<p>Nhìn màu <b>bên hông</b> của một cánh hoa. Xoay tầng trên tới khi màu đó gặp tâm cùng màu, rồi xoay mặt đó hai lần cho cánh xuống đáy.</p><p>Làm đủ bốn cánh, lật khối lên xem: đáy có chữ thập trắng, và bốn màu bên hông đều khớp tâm.</p>` },
+  { id: 'goc-trang', g: 'Khối 3×3', n: 3, t: 'Lắp bốn góc trắng', f: ALG.hand, mask: any(center, low1), cases: [...whiteCases, ['Góc kẹt ở dưới', times(ALG.hand, 2)]],
+    h: cornerText + `<p>Chỗ của góc nằm giữa hai tâm cùng màu với nó. Góc trắng–xanh lá–cam thì ở giữa tâm xanh lá và tâm cam.</p><p>Đây là đúng công thức ở bài đầu tiên của khối 2×2.</p>` },
+  { id: 'tang-giua', g: 'Khối 3×3', n: 3, t: 'Lắp bốn cạnh tầng giữa', f: 'Sang phải: ' + ALG.right + '<br>Sang trái: ' + ALG.left, mask: any(center, inLow), cases: [['Sang phải', ALG.right], ['Sang trái', ALG.left]],
+    h: `<p>Tìm một cạnh ở tầng trên <b>không có màu vàng</b>. Cho màu bên hông của nó gặp tâm cùng màu, rồi quay mặt đó về phía mình. Màu ngửa lên trên cho biết phải đi sang phải hay sang trái.</p><p>Không còn cạnh nào như vậy mà tầng giữa vẫn sai? Đưa cạnh sai về trước–phải, làm công thức sang phải một lần để đẩy nó lên.</p>` },
+  { id: 'thap-vang', g: 'Khối 3×3', n: 3, t: 'Làm chữ thập vàng', f: ALG.cross, mask: any(center, inLow, h => topEdge(h) && yellow(h)), cases: [['Vạch ngang: 1 lần', ALG.cross], ['Hình chữ L: 2 lần', times(ALG.cross, 2)], ['Chỉ có chấm: 3 lần', `${ALG.cross} U2 ${times(ALG.cross, 2)}`]],
+    h: `<p>Chỉ nhìn bốn <b>cạnh</b> vàng ở mặt trên, chưa cần để ý các góc.</p><ul><li><b>Vạch:</b> cầm cho vạch nằm ngang rồi làm 1 lần.</li><li><b>Chữ L:</b> cầm cho hai nhánh chỉ ra sau và sang trái, làm 2 lần.</li><li><b>Chấm:</b> làm 1 lần để ra chữ L, rồi làm như trên.</li></ul>` },
+  { id: 'canh-vang', g: 'Khối 3×3', n: 3, t: 'Cho cạnh vàng khớp tâm', f: ALG.edges, mask: any(center, inLow, topEdge), cases: [['Hai cạnh đúng kề nhau', ALG.edges], ['Hai cạnh đúng đối diện', `${ALG.edges} U' y' ${ALG.edges}`]],
+    h: `<p>Xoay tầng trên tới khi có ít nhất hai cạnh khớp tâm.</p><ul><li><b>Kề nhau:</b> cầm cho hai cạnh đúng ở <b>phía sau và bên phải</b>, làm công thức.</li><li><b>Đối diện:</b> cầm cho chúng ở trước và sau, làm một lần, rồi tìm lại hai cạnh kề nhau.</li></ul>` },
+  { id: 'goc-vang', g: 'Khối 3×3', n: 3, t: 'Đưa góc vàng về đúng chỗ', f: ALG.corners, cases: [['Làm 1 lần', ALG.corners], ['Làm 2 lần', times(ALG.corners, 2)]],
+    h: `<p>Góc “đúng chỗ” là góc có đủ ba màu của chỗ đó, kể cả khi đang bị lật.</p><ul><li>Có một góc đúng: cầm cho nó ở trước–phải, làm công thức 1 hoặc 2 lần.</li><li>Không có góc nào đúng: làm một lần ở vị trí bất kỳ rồi tìm lại.</li></ul><p>Giống hệt bài thứ hai của khối 2×2, chỉ khác là không xoay tầng trên trước.</p>` },
+  { id: 'lat-goc', g: 'Khối 3×3', n: 3, t: 'Lật góc và hoàn thành', f: ALG.twist, cases: [['Cả bước', `${times(ALG.twist, 2)} U ${times(ALG.twist, 4)} U'`]],
+    h: `<p>Đưa góc chưa vàng về trước–phải. Lặp công thức 2 hoặc 4 lần cho tới khi vàng lên trên.</p><ul><li>Sau đó <b>chỉ xoay tầng trên</b> để đưa góc tiếp theo tới. Không xoay cả khối.</li><li>Khối sẽ trông rối tung ở giữa chừng. Cứ làm đủ, tới góc cuối mọi thứ trở về đúng chỗ.</li><li>Cuối cùng xoay tầng trên cho khớp màu.</li></ul>` },
+];
+const lp = new Player($('lp'), 'lp');
+const lesson = id => LESSONS.find(l => l.id === id) || LESSONS[0];
+let pick = 0;
+function drawTiles() {
+  const done = db.done[db.me], gs = [...new Set(LESSONS.map(l => l.g))];
+  $('tiles').innerHTML = gs.map(g => `<section><h3>${g}</h3><div class="row">${LESSONS.filter(l => l.g === g).map((l, i) => `<button data-l="${l.id}" class="${done.includes(l.id) ? 'done' : ''}" ${l.id === db.lesson ? 'aria-current="step"' : ''} aria-label="${g} bài ${i + 1}: ${l.t}${done.includes(l.id) ? ' (đã xong)' : ''}" title="${l.t}">${i + 1}</button>`).join('')}</div></section>`).join('');
+}
+function drawLesson(c = 0) {
+  const l = lesson(db.lesson), i = LESSONS.indexOf(l), ok = db.done[db.me].includes(l.id); pick = c;
+  $('lesson').innerHTML = `<h2>${l.t}</h2>${l.f ? `<p class="formula">${l.f}</p>` : ''}${l.h}
+    <h3>${l.id === 'khoi' ? 'Tô sáng từng loại' : l.id === 'ky-hieu' ? 'Chọn một nước xoay' : 'Chọn trường hợp để xem'}</h3><div class="row cases">${l.cases.map((x, k) => `<button data-c="${k}" aria-pressed="${k === c}">${x[0]}</button>`).join('')}</div>
+    <div class="row"><button class="sun" id="ldone">${ok ? 'Bỏ đánh dấu đã xong' : 'Mình làm được rồi'}</button>${i ? '<button id="lprev">Bài trước</button>' : ''}${i < LESSONS.length - 1 ? '<button class="go" id="lnext">Bài tiếp</button>' : '<button class="go" id="lnext">Tập và bấm giờ</button>'}</div>`;
+  playCase();
+}
+function playCase() {
+  const l = lesson(db.lesson), [, moves, extra, n = l.n] = l.cases[pick], intro = l.id === 'khoi';
+  const m = seq(moves), base = applyMoves(SOLVED, !intro && extra || '');
+  lp.load({ n, start: applyMoves(base, invert(m)), chunks: [{ m }], mask: intro ? extra : l.mask, rest: l.rest });
+}
+$('tiles').onclick = e => { const id = e.target.dataset.l; if (id) openLesson(id); };
+function openLesson(id) { db.lesson = id; save(); drawTiles(); drawLesson(); show($('tiles')); }
+$('lesson').onclick = e => {
+  const t = e.target, i = LESSONS.indexOf(lesson(db.lesson));
+  if (t.dataset.c) { pick = +t.dataset.c; $('lesson').querySelectorAll('[data-c]').forEach((b, k) => b.setAttribute('aria-pressed', k === pick)); playCase(); show($('lp')); }
+  if (t.id === 'lprev') openLesson(LESSONS[i - 1].id);
+  if (t.id === 'lnext') LESSONS[i + 1] ? openLesson(LESSONS[i + 1].id) : location.hash = 'tap';
+  if (t.id === 'ldone') { const d = db.done[db.me], k = d.indexOf(db.lesson); k < 0 ? d.push(db.lesson) : d.splice(k, 1); save(); drawTiles(); drawLesson(pick); $('ldone').focus(); }
+};
+
+// ---------- Giải giúp ----------
+const HOLD3 = { F: ['xanh lá', 'vàng'], R: ['cam', 'vàng'], B: ['xanh dương', 'vàng'], L: ['đỏ', 'vàng'], U: ['vàng', 'xanh dương'], D: ['trắng', 'xanh lá'] };
+const HOLD2 = { F: ['Mặt trước', 'Cầm khối thế nào cũng được, rồi nhìn thẳng vào mặt trước.'], R: ['Mặt phải', 'Từ mặt trước, xoay cả khối để mặt bên phải quay về phía bạn.'], B: ['Mặt sau', 'Xoay cả khối thêm một lần nữa cùng chiều.'], L: ['Mặt trái', 'Xoay cả khối thêm một lần nữa cùng chiều.'], U: ['Mặt trên', 'Quay lại mặt trước, rồi ngả khối về phía bạn để nhìn mặt trên.'], D: ['Mặt dưới', 'Quay lại mặt trước, rồi ngửa khối ra sau để nhìn mặt dưới.'] };
+const ORDER = ['F', 'R', 'B', 'L', 'U', 'D']; let face = 'F', ink = 'U', bad = [];
+const paint = () => db.paint[db.pn];
+const fixed = i => db.pn === 3 && STK[i].kind === 1, hue = i => fixed(i) ? STK[i].f : paint()[i];
+function drawPaint() {
+  const n = db.pn; $('p2').setAttribute('aria-pressed', n === 2); $('p3').setAttribute('aria-pressed', n === 3);
+  $('phow').textContent = n === 3 ? 'Làm lần lượt sáu mặt. Mỗi mặt nhận ra bằng màu của ô ở giữa. App dùng khối màu chuẩn: vàng đối trắng, xanh lá đối xanh dương, cam đối đỏ.' : 'Làm lần lượt sáu mặt, bắt đầu từ mặt trước. Giữ nguyên chiều cầm, đừng xoay lớp nào trong lúc tô.';
+  $('faces').innerHTML = ORDER.map(f => `<button data-f="${f}" aria-pressed="${f === face}" class="${faceGrid(f, n).some(i => bad.includes(i)) ? 'bad' : ''}" aria-label="${n === 3 ? 'Mặt tâm ' + HOLD3[f][0] : HOLD2[f][0]}" style="grid-template-columns:repeat(${n},1fr)">${faceGrid(f, n).map(i => `<i class="${hue(i) ? 'c' + hue(i) : 'none'}"></i>`).join('')}</button>`).join('');
+  $('pface').textContent = n === 3 ? `Mặt có tâm ${HOLD3[face][0]}` : HOLD2[face][0];
+  $('phold').textContent = n === 3 ? `Quay tâm ${HOLD3[face][0]} về phía bạn, giữ tâm ${HOLD3[face][1]} ở phía trên.` : HOLD2[face][1];
+  $('big').style.gridTemplateColumns = `repeat(${n},1fr)`;
+  $('big').innerHTML = faceGrid(face, n).map((i, k) => `<button data-i="${i}" ${fixed(i) ? 'disabled' : ''} class="${hue(i) ? 'c' + hue(i) : 'none'} ${bad.includes(i) ? 'bad' : ''}" aria-label="Ô ${k + 1}: ${hue(i) ? COLOR[hue(i)] : 'chưa tô'}"></button>`).join('');
+  const all = ORDER.flatMap(f => faceGrid(f, n));
+  $('pal').innerHTML = ['U', 'D', 'F', 'B', 'R', 'L'].map(f => { const left = n * n - all.filter(i => hue(i) === f).length; return `<button data-p="${f}" aria-pressed="${f === ink}"><i class="c${f}"></i><span>${COLOR[f]}<br><span class="mute">${left > 0 ? 'còn ' + left : left < 0 ? 'thừa ' + -left : 'đủ'}</span></span></button>`; }).join('');
+}
+const refocus = q => document.querySelector(q)?.focus({ preventScroll: true });
+const repaint = () => { bad = []; $('perr').textContent = ''; save(); drawPaint(); };
+$('faces').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { face = b.dataset.f; drawPaint(); refocus(`[data-f=${face}]`); } };
+$('big').onclick = e => { const i = e.target.dataset.i; if (i) { if (paint()[i] === ink) delete paint()[i]; else paint()[i] = ink; repaint(); refocus(`#big [data-i="${i}"]`); } };
+$('pal').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { ink = b.dataset.p; drawPaint(); refocus(`[data-p=${ink}]`); } };
+$('p2').onclick = () => { db.pn = 2; repaint(); }; $('p3').onclick = () => { db.pn = 3; repaint(); };
+$('pnext').onclick = () => { face = ORDER[(ORDER.indexOf(face) + 1) % 6]; drawPaint(); };
+$('pclear').onclick = () => { db.paint[db.pn] = {}; face = 'F'; repaint(); };
+const fillFrom = (s, n) => { db.pn = n; const p = db.paint[n] = {}; s.forEach((h, i) => { if (n === 3 || STK[i].kind === 3) p[i] = STK[h].f; }); };
+const rnd = a => a[Math.random() * a.length | 0];
+const scramble = n => { const out = [], fs = n === 2 ? ['R', 'U', 'F'] : ['R', 'L', 'U', 'D', 'F', 'B']; let a = '', b = ''; while (out.length < (n === 2 ? 10 : 20)) { const f = rnd(fs); if (f === a || (f === b && FACE[f][0] === FACE[a][0])) continue; out.push(f + rnd(['', "'", '2'])); b = a; a = f; } return out; };
+$('pdemo').onclick = () => { fillFrom(applyMoves(SOLVED, scramble(db.pn)), db.pn); repaint(); };
+const WHY = { edge: 'Có một cạnh bị lắp sai.', flip: 'Có một cạnh bị lật ngược.', parity: 'Có hai mảnh bị đổi chỗ cho nhau.', twist: 'Có một góc bị vặn.', corner: 'Có một góc bị lắp sai.' };
+let sol = null;
+const sp = new Player($('sp'), 'sp', (c, i) => {
+  if (!sol) return; const st = sol.steps[c]; $('snote').textContent = i === sp.moves.length ? 'Khối đã được giải xong. Giỏi lắm!' : st.note;
+  $('parts').querySelectorAll('button').forEach(b => b.toggleAttribute('aria-current', c >= +b.dataset.a && c <= +b.dataset.b)); $('slesson').dataset.l = st.lesson;
+});
+function runSolve() {
+  const n = db.pn, full = {}; SOLVED.forEach(i => { if (hue(i)) full[i] = hue(i); });
+  const r = readColors(full, n); bad = r.bad || [];
+  if (r.error) { if (bad.length && !bad.some(i => STK[i].f === face)) face = STK[bad[0]].f; drawPaint(); $('perr').textContent = r.error; return; }
+  if (isSolved(r.state, n)) { $('perr').textContent = 'Khối này đã giải xong rồi!'; return; }
+  const a = solve(r.state, n);
+  if (a.error) { $('perr').textContent = `${WHY[a.error]} Khối như vậy không thể giải bằng cách xoay. Kiểm tra lại màu; nếu màu đúng thì khối từng bị tháo ra lắp sai, cần gỡ mảnh đó ra lắp lại.`; return; }
+  sol = a; const total = a.steps.reduce((t, x) => t + x.m.length, 0); $('shead').textContent = `Giải xong sau ${total} nước`;
+  const groups = []; a.steps.forEach((x, i) => { const g = groups.at(-1); if (g?.id === x.lesson) { g.b = i; g.c += x.m.length; } else groups.push({ id: x.lesson, a: i, b: i, c: x.m.length }); });
+  $('parts').innerHTML = groups.map(g => `<button data-a="${g.a}" data-b="${g.b}"><span>${lesson(g.id).t}</span><span>${g.c} nước</span></button>`).join('');
+  $('paintv').hidden = true; $('solv').hidden = false; sp.load({ n, start: a.start, chunks: a.steps, chunkStop: true }); sp.cube.fit(); scrollTo(0, 0);
+}
+$('psolve').onclick = runSolve;
+$('parts').onclick = e => { const b = e.target.closest('[data-a]'); if (b) { sp.halt(); sp.jump(sp.chunks[b.dataset.a].from); show($('sp')); } };
+const backToPaint = () => { sp.halt(); $('solv').hidden = true; $('paintv').hidden = false; drawPaint(); };
+$('sback').onclick = backToPaint; $('slesson').onclick = e => { openLesson(e.target.dataset.l); location.hash = 'hoc'; };
+
+// ---------- Tập và bấm giờ ----------
+let log = [], mixed = false, t0 = 0, tick = 0, realOn = false, last = null;
+const fmt = ms => { const c = Math.floor(ms / 10), m = Math.floor(c / 6000), s = Math.floor(c / 100) % 60; return (m ? m + ':' + String(s).padStart(2, '0') : s) + ',' + String(c % 100).padStart(2, '0'); };
+const startClock = () => { t0 = performance.now(); clearInterval(tick); tick = setInterval(() => $('clock').textContent = fmt(performance.now() - t0), 50); };
+const stopClock = () => { clearInterval(tick); const t = t0 ? performance.now() - t0 : 0; t0 = 0; return t; };
+const free = new Cube($('fstage'), db.fn, m => doMove(m)); free.set(SOLVED);
+function doMove(m, undo) {
+  free.set(free.goal ?? free.s); free.goal = applyMoves(free.s, [m]);
+  if (!undo) log.push(m); $('fundo').disabled = !log.length;
+  if (mixed && !t0 && !undo) startClock();
+  free.turn(m, 190);
+  if (mixed && isSolved(free.goal, db.fn)) { mixed = false; const t = stopClock(); record(t); }
+}
+function record(t) {
+  $('clock').textContent = fmt(t); const b = db.best[db.me], old = b[db.fn]; last = { me: db.me, n: db.fn, old };
+  const win = !old || t < old; if (win) b[db.fn] = t; save(); drawBest(); $('oops').hidden = !win;
+  $('fmsg').textContent = win ? `Kỷ lục mới của ${db.names[db.me]}!` : `Giải xong! Kỷ lục của ${db.names[db.me]} vẫn là ${fmt(old)}.`;
+}
+function drawBest() { $('best').innerHTML = db.names.map((x, i) => `<tr><td>${esc(x)}</td>${[2, 3].map(n => `<td>${db.best[i][n] ? fmt(db.best[i][n]) : '–'}</td>`).join('')}</tr>`).join(''); }
+function resetFree(msg) {
+  stopClock(); mixed = false; realOn = false; log = []; free.goal = SOLVED; if (free.n !== db.fn) free.build(db.fn); free.set(SOLVED);
+  $('clock').textContent = '0,00'; $('scr').hidden = true; $('real').textContent = 'Bấm giờ khối thật'; $('fundo').disabled = true; $('oops').hidden = true;
+  $('fmsg').textContent = msg || 'Xáo khối lên rồi giải. Đồng hồ chạy từ nước xoay đầu tiên.';
+  $('f2').setAttribute('aria-pressed', db.fn === 2); $('f3').setAttribute('aria-pressed', db.fn === 3);
+}
+$('fbtn').innerHTML = ['R', 'L', 'U', 'D', 'F', 'B'].map(m => `<button data-m="${m}">${m}</button><button data-m="${m}'">${m}'</button>`).join('');
+$('fbtn').onclick = e => { const m = e.target.dataset.m; if (m) doMove(m); };
+$('fundo').onclick = () => { if (log.length) doMove(invMove(log.pop()), true); };
+$('freset').onclick = () => resetFree();
+$('f2').onclick = () => { db.fn = 2; save(); resetFree(); }; $('f3').onclick = () => { db.fn = 3; save(); resetFree(); };
+$('fscr').onclick = () => { resetFree('Đồng hồ sẽ chạy khi bạn xoay nước đầu tiên.'); free.goal = applyMoves(SOLVED, scramble(db.fn)); free.set(free.goal); mixed = true; };
+$('fhelp').onclick = () => {
+  const s = free.goal ?? free.s; if (isSolved(s, db.fn)) { $('fmsg').textContent = 'Khối đang giải xong rồi. Xáo lên trước đã nhé.'; return; }
+  const t = db.fn === 3 ? orient(s, 3) : s; fillFrom(t, db.fn); stopClock(); mixed = false; $('fmsg').textContent = ''; location.hash = 'giai'; save(); runSolve();
+};
+$('real').onclick = () => {
+  if (!realOn) { resetFree(); realOn = 'ready'; $('scr').textContent = scramble(db.fn).join(' '); $('scr').hidden = false; $('real').textContent = 'Bắt đầu'; $('fmsg').textContent = 'Xoay khối thật theo các chữ dưới đây, đặt xuống bàn, rồi bấm Bắt đầu.'; }
+  else if (realOn === 'ready') { realOn = 'run'; $('real').textContent = 'Xong, dừng lại'; $('scr').hidden = true; $('fmsg').textContent = 'Đang tính giờ…'; startClock(); }
+  else { realOn = false; $('real').textContent = 'Bấm giờ khối thật'; record(stopClock()); }
+};
+$('oops').onclick = () => { if (last.old) db.best[last.me][last.n] = last.old; else delete db.best[last.me][last.n]; save(); drawBest(); $('oops').hidden = true; $('fmsg').textContent = 'Đã bỏ lần vừa ghi.'; };
+
+// ---------- Người chơi và điều hướng ----------
+let naming = false;
+function drawWho() {
+  $('who').innerHTML = naming ? db.names.map((x, i) => `<input id="name${i}" maxlength="14" value="${esc(x)}" aria-label="Tên người chơi ${i + 1}">`).join('') + '<button id="nameok">Lưu tên</button>'
+    : db.names.map((x, i) => `<button data-w="${i}" aria-pressed="${i === db.me}">${esc(x)}</button>`).join('') + '<button id="nameedit" style="border-color:transparent">Đổi tên</button>';
+}
+const saveNames = () => { db.names = db.names.map((x, i) => $('name' + i).value.trim() || x); naming = false; save(); drawWho(); drawBest(); $('nameedit').focus(); };
+$('who').onclick = e => {
+  const t = e.target; if (t.dataset.w) { db.me = +t.dataset.w; save(); drawWho(); drawTiles(); drawLesson(pick); refocus(`[data-w="${db.me}"]`); }
+  if (t.id === 'nameedit') { naming = true; drawWho(); $('name0').select(); } if (t.id === 'nameok') saveNames();
+};
+$('who').onkeydown = e => { if (naming && e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); saveNames(); } };
+function route() {
+  const v = ['hoc', 'giai', 'tap'].find(v => '#' + v === location.hash) || 'hoc'; lp.halt(); sp.halt();
+  for (const x of ['hoc', 'giai', 'tap']) $('v-' + x).hidden = x !== v;
+  document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+drawWho(); drawTiles(); drawLesson(); drawPaint(); drawBest(); resetFree(); route();
+}
+</script>
+</body>
+</html>
