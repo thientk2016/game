@@ -8,14 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0f1426);--paper:light-dark(#ffffff,#161c33);
---ink:light-dark(#1d2b64,#dfe6ff);--soft:light-dark(#5b6488,#9aa4c9);
---line:light-dark(#c9cfe4,#2f3858);--box:light-dark(#1d2b64,#b9c5f5);
---given:light-dark(#111833,#f2f5ff);--user:light-dark(#2b5ce6,#7fa3ff);
---peer:light-dark(#eef2fc,#1d2544);--same:light-dark(#d3defb,#2c3a6e);--sel:light-dark(#b8cbff,#3b4f96);
---bad:#e5484d;--badbg:light-dark(#fde8e8,#4a1f27);--ok:light-dark(#1f8a5b,#5bd39a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* không dùng light-dark() để Safari trước 17.5 vẫn hiện đủ màu */
+:root{color-scheme:light;--bad:#e5484d;
+--bg:#ffffff;--paper:#ffffff;--ink:#1d2b64;--soft:#5b6488;--line:#c9cfe4;--box:#1d2b64;--given:#111833;--user:#2b5ce6;--peer:#eef2fc;--same:#d3defb;--sel:#b8cbff;--badbg:#fde8e8;--ok:#1f8a5b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+--bg:#0f1426;--paper:#161c33;--ink:#dfe6ff;--soft:#9aa4c9;--line:#2f3858;--box:#b9c5f5;--given:#f2f5ff;--user:#7fa3ff;--peer:#1d2544;--same:#2c3a6e;--sel:#3b4f96;--badbg:#4a1f27;--ok:#5bd39a}}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#0f1426;--paper:#161c33;--ink:#dfe6ff;--soft:#9aa4c9;--line:#2f3858;--box:#b9c5f5;--given:#f2f5ff;--user:#7fa3ff;--peer:#1d2544;--same:#2c3a6e;--sel:#3b4f96;--badbg:#4a1f27;--ok:#5bd39a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -58,7 +57,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(18px,3vw,3
 .msg{min-height:24px;font-size:14px;color:var(--soft)}
 .help{font-size:13px;color:var(--soft);margin:0}
 .help kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px}
-.win{position:absolute;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--paper) 86%,transparent);border-radius:6px;text-align:center;padding:20px}
+.win{position:absolute;inset:0;display:none;place-items:center;background:var(--paper);background:color-mix(in srgb,var(--paper) 86%,transparent);border-radius:6px;text-align:center;padding:20px}
 .win.on{display:grid}
 .win h2{margin:0 0 6px;font-size:36px;line-height:1.05;color:var(--ok)}
 .win p{margin:0 0 16px;color:var(--soft)}

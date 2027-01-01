@@ -13,13 +13,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0f1426);--paper:light-dark(#ffffff,#161c33);
---ink:light-dark(#1d2b64,#dfe6ff);--soft:light-dark(#5b6488,#9aa4c9);
---line:light-dark(#c9cfe4,#2f3858);--box:light-dark(#1d2b64,#b9c5f5);
---user:light-dark(#2b5ce6,#7fa3ff);--peer:light-dark(#eef2fc,#1d2544);
---sqL:light-dark(#e9eefb,#a9b6e0);--sqD:light-dark(#8ea3dc,#5a6cae);
---ok:light-dark(#1f8a5b,#5bd39a)}
+/* không dùng light-dark() để Safari trước 17.5 vẫn hiện đủ màu */
+:root{color-scheme:light;
+--bg:#ffffff;--paper:#ffffff;--ink:#1d2b64;--soft:#5b6488;--line:#c9cfe4;--box:#1d2b64;--user:#2b5ce6;--peer:#eef2fc;--sqL:#e9eefb;--sqD:#8ea3dc;--ok:#1f8a5b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;
+--bg:#0f1426;--paper:#161c33;--ink:#dfe6ff;--soft:#9aa4c9;--line:#2f3858;--box:#b9c5f5;--user:#7fa3ff;--peer:#1d2544;--sqL:#a9b6e0;--sqD:#5a6cae;--ok:#5bd39a}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -63,7 +61,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(18px,3vw,3
 #log{margin:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;height:150px;overflow:auto;font-size:14px;display:grid;grid-template-columns:34px 1fr 1fr;align-content:start;gap:2px 6px;font-variant-numeric:tabular-nums}
 #log i{font-style:normal;color:var(--soft)}
 .help{font-size:13px;color:var(--soft);margin:0}
-.ov{position:absolute;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--paper) 92%,transparent);border-radius:6px;text-align:center;padding:20px;z-index:2}
+.ov{position:absolute;inset:0;display:none;place-items:center;background:var(--paper);background:color-mix(in srgb,var(--paper) 92%,transparent);border-radius:6px;text-align:center;padding:20px;z-index:2}
 .ov.on{display:grid}
 .ov h2{margin:0 0 6px;font-size:32px;line-height:1.1;color:var(--ok)}
 .ov p{margin:0 0 16px;color:var(--soft)}
